@@ -83,33 +83,37 @@
                   <h4>字段映射配置</h4>
                   <div v-for="placeholder in parsedFields" :key="placeholder" class="mapping-row">
                     <label>{{ placeholder }}:</label>
-                    <select
+                    
+                    <!-- 组合输入框 -->
+                    <textarea
                       v-model="fieldMapping[placeholder]"
-                      class="field-select"
-                    >
-                      <option value="">-- 请选择内容 --</option>
-                      <option
-                        v-for="field in certificateFields"
-                        :key="field"
-                        :value="field"          
-                      >
-                        {{ certificateData[field] }} <!-- ✅ 显示的是字段值 -->
-                      </option>
-                      <option value="__custom__">自定义文本</option>
-                    </select>
+                      class="field-textarea"
+                      placeholder="可输入文本，或点击下方按钮插入字段"
+                    ></textarea>
 
-                    <!-- 自定义输入框 -->
-                    <input
-                      v-if="fieldMapping[placeholder] === '__custom__'"
-                      v-model="customTexts[placeholder]"
-                      type="text"
-                      class="manual-input"
-                      placeholder="输入自定义内容"
-                    />
+                    <!-- 插入字段下拉 -->
+                    <div class="insert-field-wrapper">
+                      <button 
+                        @click="toggleInsertField(placeholder)"
+                        class="insert-field-btn"
+                      >
+                        插入字段
+                      </button>
+                      
+                      <!-- 下拉菜单（仅当当前 placeholder 被激活时显示） -->
+                      <div v-if="insertingForPlaceholder === placeholder" class="field-dropdown">
+                        <div 
+                          v-for="field in certificateFields" 
+                          :key="field"
+                          @click="insertFieldTo(placeholder, field)"
+                          class="field-option"
+                        >
+                          {{ field }}: {{ certificateData[field] }}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
-
-
                 <div v-else class="hint">
                     请选择一个模板以查看详细信息
                 </div>
@@ -133,9 +137,8 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { beforeCustomize, fetchAwardDetails, generateCertificate } from '@/api/award/AwardCustomize';
-import { watch } from 'vue';
 
 const isModalOpen = ref(false);
 const templates = ref([]);
@@ -151,6 +154,7 @@ const certificateData = ref({}); // ←← 新增：保存完整的 data 对象
 const fieldMapping = ref({});
 const customTexts = ref({}); // 用于存储每个占位符的自定义文本
 const pdfPreviewUrl = ref(''); // ←← 必须声明！
+const insertingForPlaceholder = ref(null); // 当前正在操作的 placeholder
 
 // 计算属性：根据 selectedTemplateId 获取完整模板对象
 const selectedTemplate = computed(() => {
@@ -243,6 +247,28 @@ const fetchCertificateData = async () => {
   }
 };
 
+// 切换下拉显示（点击“插入字段”时）
+const toggleInsertField = (placeholder) => {
+  if (insertingForPlaceholder.value === placeholder) {
+    insertingForPlaceholder.value = null; // 再点一次关闭
+  } else {
+    insertingForPlaceholder.value = placeholder;
+  }
+};
+
+// 实际插入字段到 textarea
+const insertFieldTo = (placeholder, field) => {
+  const fieldTag = `{{${field}}}`;
+  
+  // 获取当前值
+  let current = fieldMapping.value[placeholder] || '';
+  
+  // 追加字段（你也可以改成插入到光标位置，但简单起见先追加）
+  fieldMapping.value[placeholder] = current + fieldTag;
+  
+  // 关闭下拉
+  insertingForPlaceholder.value = null;
+};
 const generate = async () => {
   if (!selectedTemplate.value) {
     showMessage('请先选择一个模板', 'error');
@@ -258,20 +284,14 @@ const generate = async () => {
   // 构建 relations（即 finalMapping）
   const relations = {};
   for (const placeholder of parsedFields.value) {
-    const mappingValue = fieldMapping.value[placeholder];
-    if (mappingValue === '__custom__') {
-      relations[placeholder] = customTexts.value[placeholder] || '';
-    } else if (mappingValue && certificateFields.value.includes(mappingValue)) {
-      relations[placeholder] = `{{${mappingValue}}}`;
-    } else {
-      relations[placeholder] = ''; // 或跳过
-    }
+    relations[placeholder] = fieldMapping.value[placeholder]; // 直接使用组合后的字符串
   }
 
   try {
     loading.value = true;
 
     // 调用 API：传 templateId、awardId、relations
+    console.log("字段为："+relations);
     const pdfBlob = await generateCertificate(
       selectedTemplate.value.templateId,
       awardId,
@@ -339,6 +359,23 @@ const downloadPdf = () => {
   link.click();
   document.body.removeChild(link);
 };
+
+// 在 setup 最后添加
+const handleClickOutside = (e) => {
+  if (!e.target.closest('.insert-field-wrapper')) {
+    insertingForPlaceholder.value = null;
+  }
+};
+
+// 组件挂载时监听
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside);
+});
+
+// 组件卸载时移除
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside);
+});
 
 </script> 
 
@@ -755,6 +792,49 @@ h3 {
 .download-button:disabled {
   background-color: #cccccc;
   cursor: not-allowed;
+}
+
+.insert-field-wrapper {
+  position: relative;
+  display: inline-block;
+  margin-top: 4px;
+}
+
+.insert-field-btn {
+  padding: 4px 8px;
+  font-size: 12px;
+  background: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.field-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0; /* ← 关键：拉满父容器宽度 */
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  z-index: 1000;
+  max-height: 200px;
+  overflow-y: auto;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  font-size: 13px;
+  min-width: 200px; /* ← 保证最小宽度 */
+  white-space: nowrap; /* ← 防止字段名换行 */
+}
+
+.field-option {
+  padding: 8px 12px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.field-option:hover {
+  background: #e6f7ff;
 }
 
 </style>
