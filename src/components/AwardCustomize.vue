@@ -109,11 +109,18 @@
                   </div>
                 </div>
 
+
                 <div v-else class="hint">
                     请选择一个模板以查看详细信息
                 </div>
-                <button @click="generate" class="generate-button">
-                    生成证书
+                <button @click="generate" class="action-button generate-button">生成证书</button>
+                <button
+                  v-if="pdfPreviewUrl"
+                  @click="downloadPdf"
+                  class="action-button download-button"
+                  :disabled="!pdfPreviewUrl"
+                >
+                  下载 PDF
                 </button>
                 </div>
               </div>
@@ -318,6 +325,21 @@ const closeModal = () => {
   isModalOpen.value = false;
 };
 
+// 下载 PDF
+const downloadPdf = () => {
+  if (!pdfPreviewUrl.value) {
+    showMessage('没有可下载的 PDF', 'error');
+    return;
+  }
+
+  const link = document.createElement('a');
+  link.href = pdfPreviewUrl.value;
+  link.download = `certificate_${customInput.value || 'custom'}.pdf`; // 自定义文件名
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+
 </script> 
 
 <style scoped>
@@ -336,14 +358,17 @@ const closeModal = () => {
 }
 
 .generate-button {
-  padding: 10px 20px;
   background-color: #28a745;
   color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 16px;
+  width: 100%; /* 可选：让按钮占满容器 */
   margin-top: 20px;
+}
+
+.download-button {
+  background-color: #4caf50;
+  color: white;
+  width: 100%; /* 与生成按钮对齐 */
+  margin-top: 12px;
 }
 
 .toggle-button:hover {
@@ -351,7 +376,39 @@ const closeModal = () => {
 }
 
 .generate-button:hover {
-  background-color: #218838;
+  background-color: blue;
+}
+
+.action-button {
+  padding: 10px 20px;
+  font-size: 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px; /* 统一最小高度 */
+  box-sizing: border-box;
+  transition: all 0.15s ease;
+  font-weight: 500;
+}
+
+.action-button:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.action-button:active:not(:disabled) {
+  transform: scale(0.98);
+  filter: brightness(0.95);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.action-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
 }
 
 .modal-overlay {
@@ -376,7 +433,6 @@ const closeModal = () => {
   flex-direction: column;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
   overflow: hidden;
-  transform: scale(0.95);
 }
 
 .modal-fade-enter-active,
@@ -389,17 +445,17 @@ const closeModal = () => {
   opacity: 0;
 }
 
-.modal-fade-enter-active .modal-content {
+.modal-fade-enter-active .modal-content,
+.modal-fade-leave-active .modal-content {
   transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-.modal-fade-enter-from .modal-content,
-.modal-fade-leave-to .modal-content {
+.modal-fade-enter-from .modal-content {
   transform: scale(0.9);
 }
 
-.modal-fade-leave-active .modal-content {
-  transition: transform 0.25s ease-out;
+.modal-fade-leave-to .modal-content {
+  transform: scale(0.9);
 }
 
 .modal-header {
@@ -682,6 +738,23 @@ h3 {
   height: 100%;
   border: none; /* ← 替代 frameborder="0" */
   border-radius: 8px;
+}
+
+.download-button {
+  margin-top: 12px;
+  padding: 8px 16px;
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.download-button:hover:not(:disabled) {
+  background-color: #45a049;
+}
+.download-button:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
 }
 
 </style>
