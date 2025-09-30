@@ -1,6 +1,5 @@
 <template>
-  <AwardCustomize />
-  
+  <TemplateConfig />
   <!-- 上传组件 -->
   <UploadFiles @result="handleUploadResult" @error="handleUploadError" />
 
@@ -24,8 +23,9 @@
 
 <script setup>
 import { ref } from 'vue';
-import AwardCustomize from '@/components/AwardCustomize.vue';
+import TemplateConfig from '@/components/pdfTemplate/TemplateConfig.vue';
 import UploadFiles from '@/components/UploadFiles.vue';
+
 
 // 响应式数据：保存上传结果
 const uploadedFiles = ref([]);
