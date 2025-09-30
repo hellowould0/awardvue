@@ -6,15 +6,18 @@ const apiClient = axios.create({
   timeout: 5000,
   headers: {
     'Content-Type': 'application/json',
-    Authorization: 'Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIxMjM0IiwiaWF0IjoxNzU5MTM4NjMwLCJleHAiOjE3NTkyMjUwMzB9.RH1JTMRtM0B5h6W5o2HYkD2tsvDxDNHSQ5a95b99QhN9LQBiGtjSPcSpZdKdWVEMVURm-MFTlJepCNFQPtHfTA'
+    Authorization: 'Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIxMjM0IiwiaWF0IjoxNzU5MjA5MzQwLCJleHAiOjE3NTkyOTU3NDB9.CIhpcA2b9il0rVnpqClcgv6qlJbk4JT3_2X61296tmzWiU-86tDDBeUmHUHJO5J2DD2QiFn66F8a3WLu9SGb4A'
   }
 })
 
 // 文件上传专用客户端（不设 Content-Type）
 export const fileClient = axios.create({
   baseURL: 'http://localhost:8081',
-  timeout: 5000
-  // 注意：没有 headers.Content-Type
+  timeout: 5000,
+  headers: {
+    Authorization: 'Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIxMjM0IiwiaWF0IjoxNzU5MjA5MzQwLCJleHAiOjE3NTkyOTU3NDB9.CIhpcA2b9il0rVnpqClcgv6qlJbk4JT3_2X61296tmzWiU-86tDDBeUmHUHJO5J2DD2QiFn66F8a3WLu9SGb4A'
+  }
+  
 });
 
 export default apiClient;

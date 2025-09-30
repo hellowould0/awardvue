@@ -394,58 +394,8 @@ onUnmounted(() => {
   font-size: 14px;
 }
 
-.generate-button {
-  background-color: #28a745;
-  color: white;
-  width: 100%; /* 可选：让按钮占满容器 */
-  margin-top: 20px;
-}
-
-.download-button {
-  background-color: #4caf50;
-  color: white;
-  width: 100%; /* 与生成按钮对齐 */
-  margin-top: 12px;
-}
-
 .toggle-button:hover {
   background-color: #54a3ff;
-}
-
-.generate-button:hover {
-  background-color: blue;
-}
-
-.action-button {
-  padding: 10px 20px;
-  font-size: 16px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 42px; /* 统一最小高度 */
-  box-sizing: border-box;
-  transition: all 0.15s ease;
-  font-weight: 500;
-}
-
-.action-button:hover:not(:disabled) {
-  filter: brightness(1.1);
-  transform: translateY(-1px);
-}
-
-.action-button:active:not(:disabled) {
-  transform: scale(0.98);
-  filter: brightness(0.95);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.action-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none !important;
 }
 
 .modal-overlay {
@@ -547,6 +497,12 @@ onUnmounted(() => {
   border-right: 1px solid #eee;
 }
 
+h3 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  color: #333;
+}
+
 .pdf-preview-placeholder {
   height: 100%;
   display: flex;
@@ -560,111 +516,18 @@ onUnmounted(() => {
   color: #888;
 }
 
-h3 {
-  margin-top: 0;
-  margin-bottom: 16px;
-  color: #333;
+.pdf-preview-container {
+  height: calc(100% - 40px);
 }
 
-/* 新增：选择器和详情样式 */
-.template-select {
+.pdf-iframe {
   width: 100%;
-  padding: 8px 12px;
-  margin-bottom: 20px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  font-size: 14px;
-}
-
-.template-detail {
-  margin-top: 16px;
-  padding: 16px;
-  border: 1px solid #eee;
-  border-radius: 8px;
-  background-color: #fcfcfc;
-}
-
-.detail-item {
-  margin-bottom: 10px;
-  color: #333;
-}
-
-.detail-item strong {
-  display: inline-block;
-  min-width: 100px;
-}
-
-.fields-list {
-  margin: 8px 0 0;
-  padding-left: 20px;
-}
-
-.fields-list li {
-  color: #555;
-}
-
-.hint {
-  color: #888;
-  font-style: italic;
-  margin-top: 20px;
-}
-
-.loading,
-.error {
-  color: #666;
-  font-style: italic;
-}
-
-.error {
-  color: #e53935;
-}
-
-.message-box {
-  position: relative;
-  padding: 10px 16px 10px 16px;
-  margin-bottom: 16px;
-  border-radius: 6px;
-  font-size: 14px;
-  color: #333;
-  background-color: #f0f9eb;
-  border: 1px solid #e1f3d8;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.message-box.error {
-  background-color: #fef0f0;
-  border-color: #fde2e2;
-  color: #e53935;
-}
-
-.message-box.success {
-  background-color: #f0f9eb;
-  border-color: #e1f3d8;
-  color: #3a8658;
-}
-
-.message-close {
-  background: none;
+  height: 100%;
   border: none;
-  font-size: 18px;
-  cursor: pointer;
-  color: inherit;
-  padding: 0;
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: 8px;
+  border-radius: 8px;
 }
 
-.message-close:hover {
-  opacity: 0.7;
-}
-
-/* 证书ID输入 + 查询按钮组合 */
+/* 输入 + 查询按钮 */
 .input-with-button {
   margin-bottom: 16px;
 }
@@ -679,12 +542,12 @@ h3 {
 .input-button-group {
   display: flex;
   gap: 8px;
-  align-items: stretch; /* 让子元素拉伸到相同高度 */
+  align-items: stretch;
 }
 
 .custom-input,
 .query-button {
-  height: 36px; /* 固定统一高度（推荐） */
+  height: 36px;
   box-sizing: border-box;
   font-size: 14px;
   border: 1px solid #ccc;
@@ -693,12 +556,12 @@ h3 {
 
 .custom-input {
   flex: 1;
-  padding: 0 12px; /* 注意：如果设了 height，padding 不能太大，否则内容会溢出 */
+  padding: 0 12px;
   outline: none;
 }
 
 .query-button {
-  padding: 0 16px; /* 水平内边距，垂直由 height 控制 */
+  padding: 0 16px;
   background-color: #1890ff;
   color: white;
   border: 1px solid #1890ff;
@@ -717,6 +580,23 @@ h3 {
   cursor: not-allowed;
 }
 
+/* 模板选择 */
+.template-select {
+  width: 100%;
+  padding: 8px 12px;
+  margin-bottom: 20px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.hint {
+  color: #888;
+  font-style: italic;
+  margin-top: 20px;
+}
+
+/* 字段映射 */
 .field-mapping-section {
   margin-top: 16px;
   padding: 16px;
@@ -727,77 +607,32 @@ h3 {
 
 .mapping-row {
   display: flex;
-  align-items: center;
-  margin-bottom: 8px;
-  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  gap: 12px;
 }
 
 .mapping-row label {
-  min-width: 120px; 
+  min-width: 120px;
   font-weight: normal;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-.field-select {
-  flex: 1; /* 占据剩余空间 */
-  padding: 4px 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  min-width: 120px;
-}
-
-.input-with-suggest {
+.field-textarea {
   flex: 1;
-}
-
-.mapping-input {
-  width: 100%;
+  min-height: 60px;
   padding: 8px 12px;
   border: 1px solid #ccc;
   border-radius: 6px;
   font-size: 14px;
-  box-sizing: border-box;
+  resize: vertical;
 }
 
-.mapping-input:focus {
-  border-color: #1890ff;
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
-}
-
-.pdf-preview-container {
-  height: calc(100% - 40px);
-}
-
-.pdf-iframe {
-  width: 100%;
-  height: 100%;
-  border: none; /* ← 替代 frameborder="0" */
-  border-radius: 8px;
-}
-
-.download-button {
-  margin-top: 12px;
-  padding: 8px 16px;
-  background-color: #4caf50;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-.download-button:hover:not(:disabled) {
-  background-color: #45a049;
-}
-.download-button:disabled {
-  background-color: #cccccc;
-  cursor: not-allowed;
-}
-
+/* 插入字段下拉 */
 .insert-field-wrapper {
   position: relative;
-  display: inline-block;
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .insert-field-btn {
@@ -813,17 +648,17 @@ h3 {
   position: absolute;
   top: 100%;
   left: 0;
-  right: 0; /* ← 关键：拉满父容器宽度 */
+  right: 0;
   background: white;
   border: 1px solid #ddd;
   border-radius: 4px;
   z-index: 1000;
   max-height: 200px;
   overflow-y: auto;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
   font-size: 13px;
-  min-width: 200px; /* ← 保证最小宽度 */
-  white-space: nowrap; /* ← 防止字段名换行 */
+  min-width: 200px;
+  white-space: nowrap;
 }
 
 .field-option {
@@ -837,4 +672,99 @@ h3 {
   background: #e6f7ff;
 }
 
+/* 消息提示 */
+.message-box {
+  position: relative;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.message-box.success {
+  background-color: #f0f9eb;
+  border: 1px solid #e1f3d8;
+  color: #3a8658;
+}
+
+.message-box.error {
+  background-color: #fef0f0;
+  border: 1px solid #fde2e2;
+  color: #e53935;
+}
+
+.message-close {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: inherit;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.message-close:hover {
+  opacity: 0.7;
+}
+
+/* 按钮通用样式 */
+.action-button {
+  padding: 10px 20px;
+  font-size: 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  box-sizing: border-box;
+  transition: all 0.15s ease;
+  font-weight: 500;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.generate-button {
+  background-color: #28a745;
+}
+
+.download-button {
+  background-color: #4caf50;
+}
+
+.action-button:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.action-button:active:not(:disabled) {
+  transform: scale(0.98);
+  filter: brightness(0.95);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.action-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* 加载/错误 */
+.loading,
+.error {
+  color: #666;
+  font-style: italic;
+}
+
+.error {
+  color: #e53935;
+}
 </style>

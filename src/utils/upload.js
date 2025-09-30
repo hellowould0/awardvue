@@ -5,7 +5,7 @@ const uploadAttachment = (file, type = '其他') => {
   formData.append('files', file);
   return fileClient.post('/api/rest/attachment/multipartFile', formData, {
     headers: {
-      Authorization: 'Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIxMjM0IiwiaWF0IjoxNzU4OTc3NjI5LCJleHAiOjE3NTkwNjQwMjl9.9IVTY3KR9CedN4ALWBi8efbFP9u6ospHDOeqk5eKExptCXXILM2Je3FXyGDmWKyxC4NU5WDoXNXndauSXS70KA'
+      Authorization: 'Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIxMjM0IiwiaWF0IjoxNzU5MjA5MzQwLCJleHAiOjE3NTkyOTU3NDB9.CIhpcA2b9il0rVnpqClcgv6qlJbk4JT3_2X61296tmzWiU-86tDDBeUmHUHJO5J2DD2QiFn66F8a3WLu9SGb4A'
     },
     params: { type }
   });
