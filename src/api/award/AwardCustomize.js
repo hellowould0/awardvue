@@ -9,24 +9,19 @@ export const beforeCustomize = async () => {
   }
 };
 
-// api/pdf.js
-export const generateCertificate = async (templateId, sendAwardId, relations) => {
-  // 构造 data 对象：{ relations: { ... } }
-  const data = { relations };
+export const generateCertificate = async (templateId, sendAwardIds, relations) => {
+
+  const data = { templateId: templateId, sendAwardIds: [sendAwardIds], relations };
 
   try {
     const response = await apiClient.post(
-      '/api/template/pdf',
-      data, // Axios 会自动序列化为 JSON 字符串
+      '/api/template/preview-pdf',
+      data, 
       {
-        params: {
-          templateId: templateId,
-          sendAwardId: sendAwardId // 注意：后端是 Long，前端传 number 即可
-        },
-        responseType: 'blob' // 必须！用于接收 PDF
+        responseType: 'blob'
       }
     );
-    return response.data; // 返回 Blob
+    return response.data; 
   } catch (error) {
     // 错误处理
     if (error.response?.data instanceof Blob) {
@@ -34,6 +29,29 @@ export const generateCertificate = async (templateId, sendAwardId, relations) =>
       throw new Error('生成失败：' + errorText);
     }
     throw new Error('生成失败：' + (error.message || '未知错误'));
+  }
+};
+
+export const downloadAwards = async (templateId, sendAwardIds, relations) => {
+
+  const data = { templateId: templateId, sendAwardIds: sendAwardIds, relations };
+
+  try {
+    const response = await apiClient.post(
+      '/api/template/multipdf',
+      data, 
+      {
+        responseType: 'blob'
+      }
+    );
+    return response.data; 
+  } catch (error) {
+    // 错误处理
+    if (error.response?.data instanceof Blob) {
+      const errorText = await error.response.data.text();
+      throw new Error('下载失败：' + errorText);
+    }
+    throw new Error('下载失败：' + (error.message || '未知错误'));
   }
 };
 

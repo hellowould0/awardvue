@@ -12,27 +12,6 @@
     <div v-if="loading" class="loading">加载中...</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
-      <div class="input-with-button">
-        <label for="custom-input">证书id：</label>
-        <div class="input-button-group">
-          <input
-            id="custom-input"
-            :value="customInput"
-            @input="$emit('update:customInput', $event.target.value)"
-            type="text"
-            class="custom-input"
-            placeholder="输入证书id"
-          />
-          <button
-            @click="$emit('query')"
-            class="query-button"
-            :disabled="!customInput.trim()"
-          >
-            查询
-          </button>
-        </div>
-      </div>
-
       <label for="template-select">选择模板：</label>
       <select
         id="template-select"
@@ -72,7 +51,7 @@
         请选择一个模板以查看详细信息
       </div>
 
-      <button @click="$emit('generate')" class="action-button generate-button">生成证书</button>
+      <button @click="$emit('generate')" class="action-button generate-button">生成预览证书</button>
       <button
         v-if="pdfPreviewUrl"
         @click="$emit('download')"
@@ -93,7 +72,6 @@ const props = defineProps({
   error: String,
   message: String,
   messageType: String,
-  customInput: String,
   templates: Array,
   selectedTemplateId: [Number, null],
   parsedFields: Array,
@@ -104,7 +82,6 @@ const props = defineProps({
 });
 
 const emit = defineEmits([
-  'update:customInput',
   'query',
   'update:selectedTemplateId',
   'update:fieldMapping',

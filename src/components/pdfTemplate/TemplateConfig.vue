@@ -1,10 +1,6 @@
 <!-- src/components/PdfTemplateConfig/PdfTemplateConfig.vue -->
 <template>
   <div class="pdf-config-wrapper">
-    <button @click="openModal" class="toggle-button">
-      配置 PDF 模板
-    </button>
-
     <Teleport to="body">
       <Transition name="modal-fade">
         <div v-if="isModalOpen" class="modal-overlay" @click="closeModal">
@@ -20,7 +16,6 @@
                 :error="error"
                 :message="message"
                 :message-type="messageType"
-                :custom-input="customInput"
                 :templates="templates"
                 :selected-template-id="selectedTemplateId"
                 :parsed-fields="parsedFields"
@@ -28,12 +23,11 @@
                 :certificate-fields="certificateFields"
                 :certificate-data="certificateData"
                 :pdf-preview-url="pdfPreviewUrl"
-                @update:custom-input="customInput = $event"
                 @query="fetchCertificateData"
                 @update:selected-template-id="selectedTemplateId = $event"
                 @update:field-mapping="fieldMapping = $event"
                 @generate="generate"
-                @download="downloadPdf"
+                @download="downloadZip"
               />
             </div>
           </div>
@@ -45,7 +39,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { beforeCustomize, fetchAwardDetails, generateCertificate } from '@/api/award/AwardCustomize';
+import { beforeCustomize, fetchAwardDetails, generateCertificate, downloadAwards } from '@/api/award/AwardCustomize';
 import PreviewSection from './PreviewSection.vue';
 import TemplateSettings from './TemplateSettings.vue';
 
@@ -55,13 +49,18 @@ const selectedTemplateId = ref(null);
 const loading = ref(false);
 const error = ref(null);
 const isOpening = ref(false);
-const customInput = ref('');
+const customInput = [
+        "1939604344933883913",
+        "1939604345642721289",
+        "1939604345655304206"
+    ]
 const message = ref('');
 const messageType = ref('');
 const certificateFields = ref([]);
 const certificateData = ref({});
 const fieldMapping = ref({});
 const pdfPreviewUrl = ref('');
+const relations = ref({});
 
 const selectedTemplate = computed(() => {
   return templates.value.find(t => t.id === selectedTemplateId.value) || null;
@@ -101,11 +100,18 @@ const openModal = async () => {
     loading.value = false;
     isModalOpen.value = true;
     isOpening.value = false;
+    await fetchCertificateData();
+    console.log("come in");
   }
 };
 
+defineExpose({
+  openModal
+});
+
 const fetchCertificateData = async () => {
-  const certId = customInput.value.trim();
+  // 为了测试所以暂时写死字段数据来源
+  const certId = customInput[0];
   if (!certId) return;
   loading.value = true;
   error.value = null;
@@ -140,23 +146,24 @@ const generate = async () => {
     showMessage('请先选择一个模板', 'error');
     return;
   }
-  const awardId = customInput.value.trim();
+  const awardId = customInput[0];  // 以后肯定要改成响应式获取，现在暂时使用数组
   if (!awardId) {
     showMessage('请输入证书 ID', 'error');
     return;
   }
 
-  const relations = {};
+  const newRelations = {};
   for (const placeholder of parsedFields.value) {
-    relations[placeholder] = fieldMapping.value[placeholder];
+    newRelations[placeholder] = fieldMapping.value[placeholder];
   }
+  relations.value = newRelations;
 
   try {
     loading.value = true;
     const pdfBlob = await generateCertificate(
       selectedTemplate.value.templateId,
       awardId,
-      relations
+      relations.value
     );
 
     if (pdfPreviewUrl.value) URL.revokeObjectURL(pdfPreviewUrl.value);
@@ -170,17 +177,36 @@ const generate = async () => {
   }
 };
 
-const downloadPdf = () => {
-  if (!pdfPreviewUrl.value) {
-    showMessage('没有可下载的 PDF', 'error');
-    return;
+const downloadZip = async () => {
+  try {
+    // 调用你写的 API，获取 ZIP 的 Blob
+    const zipBlob = await downloadAwards(
+      selectedTemplate.value.templateId,
+      customInput,
+      relations.value
+    );
+
+    // 创建临时 URL
+    const url = URL.createObjectURL(zipBlob);
+
+    // 创建 <a> 标签并触发下载
+    const link = document.createElement('a');
+    link.href = url;
+    
+    // 毫秒时间戳
+    const timestamp = new Date().getTime(); 
+    link.download = `awards_${timestamp}.zip`;
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    // 立即释放内存（因为下载已触发，不再需要该 URL）
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error('下载失败:', error);
+    showMessage(error.message || '下载失败，请重试', 'error');
   }
-  const link = document.createElement('a');
-  link.href = pdfPreviewUrl.value;
-  link.download = `certificate_${customInput.value || 'custom'}.pdf`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
 };
 
 const showMessage = (text, type = 'info') => {
@@ -205,19 +231,6 @@ onUnmounted(() => {});
 <style scoped>
 .pdf-config-wrapper {
   display: inline-block;
-}
-
-.toggle-button {
-  padding: 8px 16px;
-  background-color: #409eff;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 14px;
-}
-.toggle-button:hover {
-  background-color: #54a3ff;
 }
 
 .modal-overlay {
