@@ -6,7 +6,7 @@ const apiClient = axios.create({
   timeout: 5000,
   headers: {
     'Content-Type': 'application/json',
-    Authorization: 'Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIxMjM0IiwiaWF0IjoxNzU5NDY5MjgzLCJleHAiOjE3NTk1NTU2ODN9.60pmFvWelyT9ZYbD9VI4O3lgvtkP9geyri4rmvlB_RBad-lyO8DNWOFoTwC7Ka_aT7vkaxQCFNDzoNEDE2OP-A'
+    Authorization: 'Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIxMjM0IiwiaWF0IjoxNzU5ODI1MTc5LCJleHAiOjE3NTk5MTE1Nzl9.f8BEgCEY_CB8zgMeOG--_F3Ckeop622axkW2-atzep4k7O05d0xwXoqxJmLxY0TQXgI_96ezn_5mpKrmnBVhgQ'
   }
 })
 
@@ -15,7 +15,7 @@ export const fileClient = axios.create({
   baseURL: 'http://localhost:8081',
   timeout: 5000,
   headers: {
-    Authorization: 'Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIxMjM0IiwiaWF0IjoxNzU5NDY5MjgzLCJleHAiOjE3NTk1NTU2ODN9.60pmFvWelyT9ZYbD9VI4O3lgvtkP9geyri4rmvlB_RBad-lyO8DNWOFoTwC7Ka_aT7vkaxQCFNDzoNEDE2OP-A'
+    Authorization: 'Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIxMjM0IiwiaWF0IjoxNzU5ODI1MTc5LCJleHAiOjE3NTk5MTE1Nzl9.f8BEgCEY_CB8zgMeOG--_F3Ckeop622axkW2-atzep4k7O05d0xwXoqxJmLxY0TQXgI_96ezn_5mpKrmnBVhgQ'
   }
   
 });
