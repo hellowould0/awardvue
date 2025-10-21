@@ -23,11 +23,14 @@
                 :certificate-fields="certificateFields"
                 :certificate-data="certificateData"
                 :pdf-preview-url="pdfPreviewUrl"
+                :custom-name="customTemplateName"
                 @query="fetchCertificateData"
                 @update:selected-template-id="selectedTemplateId = $event"
                 @update:field-mapping="fieldMapping = $event"
                 @generate="generate"
                 @download="downloadZip"
+                @update:custom-name="customTemplateName = $event"
+                @upload-success="fetchModal"
               />
             </div>
           </div>
@@ -39,7 +42,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { beforeCustomize, fetchAwardDetails, generateCertificate, downloadAwards } from '@/api/award/AwardCustomize';
+import { beforeCustomize, fetchAwardDetails, generateCertificate, saveConfig } from '@/api/award/AwardCustomize';
 import PreviewSection from './PreviewSection.vue';
 import TemplateSettings from './TemplateSettings.vue';
 
@@ -49,11 +52,7 @@ const selectedTemplateId = ref(null);
 const loading = ref(false);
 const error = ref(null);
 const isOpening = ref(false);
-const customInput = [
-        "1939604344933883913",
-        "1939604345642721289",
-        "1939604345655304206"
-    ]
+const previewId = ref(null);
 const message = ref('');
 const messageType = ref('');
 const certificateFields = ref([]);
@@ -61,6 +60,7 @@ const certificateData = ref({});
 const fieldMapping = ref({});
 const pdfPreviewUrl = ref('');
 const relations = ref({});
+const customTemplateName = ref('');
 
 const selectedTemplate = computed(() => {
   return templates.value.find(t => t.id === selectedTemplateId.value) || null;
@@ -86,49 +86,49 @@ const openModal = async () => {
   templates.value = [];
   selectedTemplateId.value = null;
 
-  try {
-    const response = await beforeCustomize();
-    if (response?.code === 200 && Array.isArray(response.data)) {
-      templates.value = response.data;
-    } else {
-      error.value = '返回数据格式异常';
-    }
-  } catch (err) {
-    console.error('获取模板失败:', err);
-    error.value = err.message || '加载失败';
-  } finally {
-    loading.value = false;
-    isModalOpen.value = true;
-    isOpening.value = false;
-    await fetchCertificateData();
-    console.log("come in");
-  }
+  await fetchModal();
+  loading.value = false;
+  isModalOpen.value = true;
+  isOpening.value = false;
+  await fetchCertificateData();
 };
 
 defineExpose({
   openModal
 });
 
-const fetchCertificateData = async () => {
-  // 为了测试所以暂时写死字段数据来源
-  const certId = customInput[0];
-  if (!certId) return;
-  loading.value = true;
-  error.value = null;
+const fetchModal = async () => {
   try {
-    const response = await fetchAwardDetails(certId);
+    const response = await beforeCustomize();
+    if (response?.code === 200 && Array.isArray(response.data)) {
+      showMessage('模板列表加载成功', 'success');
+      templates.value = response.data;
+    } else {
+      showMessage(response?.message || '模板列表加载失败', 'error');
+      error.value = '返回数据格式异常';
+    }
+  } catch (err) {
+    showMessage(err.message || '加载失败', 'error');
+    error.value = err.message || '加载失败';
+  }
+};
+
+const fetchCertificateData = async () => {
+  try {
+    const response = await fetchAwardDetails();
     if (response?.code !== 200 || !response.data) {
       throw new Error(response?.message || '证书数据无效');
     }
     certificateData.value = response.data;
     certificateFields.value = Object.keys(response.data);
+    previewId.value = response.data.id;
 
     const placeholders = parsedFields.value;
     const initMap = {};
     placeholders.forEach(p => initMap[p] = '');
     fieldMapping.value = initMap;
 
-    showMessage(`证书数据已加载（ID: ${certId}），可用字段: ${certificateFields.value.join(', ')}`, 'success');
+    showMessage(`证书数据已加载（ID: ${previewId.value}），可用字段: ${certificateFields.value.join(', ')}`, 'success');
   } catch (err) {
     console.error('查询证书失败:', err);
     error.value = err.message || '查询失败，请检查证书 ID';
@@ -146,8 +146,8 @@ const generate = async () => {
     showMessage('请先选择一个模板', 'error');
     return;
   }
-  const awardId = customInput[0];  // 以后肯定要改成响应式获取，现在暂时使用数组
-  if (!awardId) {
+
+  if (!previewId.value) {
     showMessage('请输入证书 ID', 'error');
     return;
   }
@@ -162,7 +162,7 @@ const generate = async () => {
     loading.value = true;
     const pdfBlob = await generateCertificate(
       selectedTemplate.value.templateId,
-      awardId,
+      previewId.value,
       relations.value
     );
 
@@ -179,30 +179,15 @@ const generate = async () => {
 
 const downloadZip = async () => {
   try {
-    // 调用你写的 API，获取 ZIP 的 Blob
-    const zipBlob = await downloadAwards(
+    const response = await saveConfig(
       selectedTemplate.value.templateId,
-      customInput,
+      customTemplateName.value,
       relations.value
     );
-
-    // 创建临时 URL
-    const url = URL.createObjectURL(zipBlob);
-
-    // 创建 <a> 标签并触发下载
-    const link = document.createElement('a');
-    link.href = url;
-    
-    // 毫秒时间戳
-    const timestamp = new Date().getTime(); 
-    link.download = `awards_${timestamp}.zip`;
-
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    // 立即释放内存（因为下载已触发，不再需要该 URL）
-    URL.revokeObjectURL(url);
+    showMessage(response.message, 'success');
+    setTimeout(() => {
+      closeModal();
+    }, 3000);
   } catch (error) {
     console.error('下载失败:', error);
     showMessage(error.message || '下载失败，请重试', 'error');

@@ -53,11 +53,10 @@ const handleFileSelect = async (event) => {
     // 提取所有 data
     const allData = results.map(res => res.data).filter(Boolean);
     
-    emit('message', { type: 'success', text: `成功上传 ${allData.length} 个文件！` });
+    emit('message', { type: 'success', text: '所有文件上传成功' });
     emit('result', { code: 200, data: allData });
 
   } catch (error) {
-    console.error('批量上传失败:', error);
     emit('message', { type: 'error', text: '上传失败，请重试' });
     emit('error', error);
   } finally {

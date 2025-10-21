@@ -11,13 +11,19 @@ export const queryAllRoles = async () => {
 }
 
 export const queryAuthorityByRole = async (id) => {
-    const response = await apiClient.get(`/api/rest/role/${id}`);
+    const response = await apiClient.get(`/api/rest/role/user/${id}`);
     return response.data;
 }
 
 export const assignRoleToUser = async (userId, roleId) => {
     const data = { userId, roleId };
     const response = await apiClient.post('/api/rest/role/user', data);
+    return response.data;
+}
+
+export const updateRoleToUser = async (userId, roleIds) => {
+    const data = { userId, roleIds };
+    const response = await apiClient.patch('/api/rest/role/user', data);
     return response.data;
 }
 

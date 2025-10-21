@@ -3,22 +3,29 @@
   <div class="permission-manager">
     <div class="sidebar">
       <button
-        :class="{ active: currentView === 'assign' }"
-        @click="currentView = 'assign'"
+        :class="{ active: currentView === 'assignRole' }"
+        @click="currentView = 'assignRole'"
       >
         授权
       </button>
       <button
-        :class="{ active: currentView === 'create' }"
-        @click="currentView = 'create'"
+        :class="{ active: currentView === 'createRole' }"
+        @click="currentView = 'createRole'"
       >
         创建角色
+      </button>
+      <button
+        :class="{ active: currentView === 'updateRole' }"
+        @click="currentView = 'updateRole'"
+      >
+        更改角色
       </button>
     </div>
 
     <div class="content">
-      <AssignRole v-if="currentView === 'assign'" />
-      <CreateRole v-else-if="currentView === 'create'" />
+      <AssignRole v-if="currentView === 'assignRole'" />
+      <CreateRole v-else-if="currentView === 'createRole'" />
+      <UpdateRole v-else-if="currentView === 'updateRole'" />
     </div>
   </div>
 </template>
@@ -27,8 +34,9 @@
 import { ref } from 'vue'
 import AssignRole from './AssignRole.vue'
 import CreateRole from './CreateRole.vue'
+import UpdateRole from './UpdateRole.vue'
 
-const currentView = ref('assign') // 'assign' 或 'create'
+const currentView = ref('assignRole') // 'assignRole' 或 'createRole'
 </script>
 
 <style scoped>

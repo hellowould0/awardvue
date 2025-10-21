@@ -3,11 +3,6 @@
   <div class="create-role">
     <h2>创建新角色</h2>
 
-    <!-- 简易消息提示框 -->
-    <div v-if="toastMessage" class="toast" :class="toastType">
-      {{ toastMessage }}
-    </div>
-
     <!-- 加载状态 -->
     <div v-if="loadingPermissions" class="loading">加载权限列表中...</div>
 
@@ -80,6 +75,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { getAllPermissions, createRole } from '@/api/authority/authorityOpe'
+import { useToast } from '@/utils/useToast.js'
+
+const { showToast } = useToast();
 
 const permissions = ref([]) // 后端返回的权限列表
 const loadingPermissions = ref(false)
@@ -89,17 +87,6 @@ const roleCode = ref('')
 const description = ref('')
 const selectedPermissions = ref([]) // 存储选中的权限 ID（数字）
 const isSubmitting = ref(false)
-
-const toastMessage = ref('')
-const toastType = ref('info') 
-
-function showToast(message, type = 'info') {
-  toastMessage.value = message
-  toastType.value = type
-  setTimeout(() => {
-    toastMessage.value = ''
-  }, 5000)
-}
 
 // 加载权限列表
 async function loadPermissions() {

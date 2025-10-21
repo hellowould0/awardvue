@@ -2,11 +2,6 @@
   <div class="assign-role">
     <h2>为用户分配角色</h2>
 
-    <!-- 简易消息提示框 -->
-    <div v-if="toastMessage" class="toast" :class="toastType">
-      {{ toastMessage }}
-    </div>
-
     <!-- 主布局：左右并排 -->
     <div class="main-layout">
       <!-- 左侧：查询区域 -->
@@ -84,6 +79,9 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { queryAuthorities, queryAllRoles, queryAuthorityByRole, assignRoleToUser } from '@/api/authority/authorityOpe'
+import { useToast } from '@/utils/useToast.js'
+
+const { showToast } = useToast();
 
 // 角色列表
 const availableRoles = ref([])
@@ -101,21 +99,9 @@ const userExists = ref(false);
 // 新增：角色详情（用于渲染权限）
 const selectedRoleDetail = ref(null)
 
-// 简易 Toast
-const toastMessage = ref('')
-const toastType = ref('info') 
-
 const activeRoles = computed(() => {
   return availableRoles.value.filter(role => role.status === 1)
 })
-
-function showToast(message, type = 'info') {
-  toastMessage.value = message
-  toastType.value = type
-  setTimeout(() => {
-    toastMessage.value = ''
-  }, 5000)
-}
 
 async function fetchAvailableRoles() {
   try {
@@ -206,34 +192,6 @@ async function handleSubmit() {
 </script>
 
 <style scoped>
-.toast {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  padding: 12px 20px;
-  border-radius: 6px;
-  color: white;
-  font-size: 14px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-  z-index: 1000;
-  max-width: 300px;
-  word-break: break-word;
-  animation: fadeIn 0.3s, fadeOut 0.3s 2.7s;
-}
-
-.toast.success { background-color: #4caf50; }
-.toast.error { background-color: #f44336; }
-.toast.info { background-color: #2196f3; }
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateX(100%); }
-  to { opacity: 1; transform: translateX(0); }
-}
-@keyframes fadeOut {
-  from { opacity: 1; }
-  to { opacity: 0; transform: translateX(100%); }
-}
-
 .assign-role {
   max-width: 1200px;
   margin: 0 auto;

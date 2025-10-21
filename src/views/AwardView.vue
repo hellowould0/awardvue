@@ -1,103 +1,92 @@
 <template>
+  <!-- 搜索输入框：居中靠上 -->
+  <div class="search-container">
+    <SearchUser
+      :initial-fields="initialFields"
+      :download-data="result"
+      @search-success="handleSearchSuccess"
+      @search-error="handleSearchError"
+      @download-error="handleDownloadError"
+    />
+    <div v-if="result" class="result-card">
+      <h2 class="winner-name">{{ result.winner }}</h2>
+
+      <div class="result-list">
+        <p class="result-item"><strong>组织:</strong> {{ result.organization }}</p>
+        <p class="result-item"><strong>比赛:</strong> {{ result.competition }}</p>
+        <p class="result-item"><strong>类别:</strong> {{ result.category }}</p>
+        <p class="result-item"><strong>类型:</strong> {{ result.type }}</p>
+      </div>
+    </div>
+  </div>
+
   <!-- 右上角按钮组 -->
   <div class="top-right-actions">
     <button class="action-btn" @click="pdfConfigRef?.openModal()">
       配置模板
     </button>
-    <button
-      class="action-btn"
-      @click="uploadRef?.triggerFileSelect()"
-      :disabled="uploadRef?.loading"
-    >
-      {{ uploadRef?.loading ? '上传中...' : '上传文件' }}
+    <button class="action-btn" @click="showDualModal?.open()">
+      绑定模版
+    </button>
+    <button class="action-btn" @click="manageTemplateRef?.open()">
+      管理模版
     </button>
   </div>
 
-  <!-- 逻辑组件（无按钮，只提供功能） -->
+  <!-- 逻辑组件（无 UI） -->
   <PdfTemplateConfig ref="pdfConfigRef" />
-  <UploadFiles
-    ref="uploadRef"
-    @result="handleUploadResult"
-    @error="handleUploadError"
-    @message="handleUploadMessage"
-  />
-
-  <!-- 已上传文件列表等其他内容 -->
-  <div v-if="uploadedFiles.length > 0" class="uploaded-files">
-    <ul>
-      <li v-for="file in uploadedFiles" :key="file.id">
-        <strong>已上传文件：</strong>{{ file.fileName }}<br />
-      </li>
-    </ul>
-  </div>
+  <BindAward ref="showDualModal" />
+  <ManageTemplate ref="manageTemplateRef" />
 </template>
 
 <script setup>
 import { ref } from 'vue';
 import PdfTemplateConfig from '@/components/pdfTemplate/TemplateConfig.vue';
-import UploadFiles from '@/components/uploadAttachment/UploadFiles.vue';
+import SearchUser from '@/components/pdfTemplate/SearchUser.vue';
+import { useToast } from '@/utils/useToast';
+import BindAward from '@/components/bindAward/BindAward.vue';
+import ManageTemplate from '@/components/pdfTemplate/ManageTemplate.vue';
+
+const { showToast } = useToast();
+
+const result = ref(null);
 
 const pdfConfigRef = ref(null);
-const uploadRef = ref(null);
+const showDualModal = ref(false);
+const manageTemplateRef = ref(null);
 
-const uploadedFiles = ref([]);
-let uploadedFilesTimer = null; 
+const initialFields = [
+  { name: 'winner', value: '', showName: '获奖者' },
+  { name: 'organization', value: '', showName: '组织' },
+  { name: 'competition', value: '', showName: '比赛' },
+  { name: 'category', value: '', showName: '类别' },
+  { name: 'type', value: '', showName: '类型' }
+];
 
-const uploadMessage = ref('');
-const uploadMessageType = ref(''); 
-
-let messageTimer = null;
-const clearUploadMessage = () => {
-  uploadMessage.value = '';
-  uploadMessageType.value = '';
-  if (messageTimer) clearTimeout(messageTimer);
+const handleSearchSuccess = (data) => {
+  result.value = data; 
+  showToast('查询成功：' + data.winner, 'success');
 };
 
-const handleUploadMessage = ({ type, text }) => {
-  clearUploadMessage(); 
-  uploadMessage.value = text;
-  uploadMessageType.value = type;
-
-  if (type !== 'loading') {
-    messageTimer = setTimeout(clearUploadMessage, 3000);
-  }
+const handleSearchError = (error) => {
+  showToast(error, 'error');
 };
 
-const handleUploadResult = (response) => {
-  const flatFiles = response.data.flat();
-  if (response.code === 200 && Array.isArray(flatFiles)) {
-    if (uploadedFilesTimer) {
-      clearTimeout(uploadedFilesTimer);
-    }
-    uploadedFiles.value = flatFiles.map(file => ({
-      id: file.id || Date.now() + Math.random(), 
-      fileName: file.fileName,
-    }));
-    uploadedFilesTimer = setTimeout(() => {
-      uploadedFiles.value = [];
-      uploadedFilesTimer = null;
-    }, 3000);
-    const names = flatFiles.map(f => f.fileName);
-    const displayNames = names.length > 3 
-      ? names.slice(0, 3).join('、') + ` 等 ${names.length} 个文件`
-      : names.join('、');
-    handleUploadMessage({ 
-      type: 'success', 
-      text: `上传成功：${displayNames}` 
-    });
-  } else {
-    handleUploadMessage({ type: 'error', text: '上传返回格式异常' });
-  }
-};
-
-const handleUploadError = (error) => {
-  console.error('Upload error:', error);
-  const msg = error?.message || '未知错误';
-  handleUploadMessage({ type: 'error', text: `上传失败，请重试：${msg}` });
+const handleDownloadError = (error) => {
+  showToast(error || '下载失败，请重试', 'error');
 };
 </script>
 
 <style scoped>
+.search-container {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  width: 320px;
+}
+
 .top-right-actions {
   position: fixed;
   top: 16px;
@@ -115,18 +104,13 @@ const handleUploadError = (error) => {
   color: white;
   cursor: pointer;
   font-size: 14px;
-  /* 添加过渡动画，让下沉更平滑 */
   transition: transform 0.1s ease, background-color 0.15s ease;
-  /* 可选：加一点阴影提升立体感 */
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
-/* 按下时下沉 1px */
 .action-btn:active {
   transform: translateY(1px);
-  /* 可选：背景色稍暗，增强反馈 */
   background-color: #3a8fe5;
-  /* 可选：减弱阴影，模拟“压下去” */
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
@@ -137,29 +121,6 @@ const handleUploadError = (error) => {
 .action-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-  transform: none; /* 禁用状态下不响应按下效果 */
-}
-
-.upload-message {
-  margin-top: 16px;
-  padding: 8px 16px;
-  border-radius: 4px;
-  font-size: 14px;
-  text-align: center;
-  max-width: 400px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.upload-message--success {
-  background-color: #f0f9eb;
-  color: #67c23a;
-  border: 1px solid #c2e7b0;
-}
-
-.upload-message--error {
-  background-color: #fef0f0;
-  color: #f56c6c;
-  border: 1px solid #fbc4c4;
+  transform: none;
 }
 </style>
